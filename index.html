@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Jogo Futurista</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+    body {
+      margin: 0;
+      background-color: #000000;
+      font-family: 'Orbitron', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #game-area {
+      position: relative;
+      width: 20cm;
+      height: 20cm;
+      background-color: #111111;
+      border: 2px solid #660000;
+      box-shadow: 0 0 20px #330000;
+      overflow: hidden;
+    }
+
+    #circle {
+      position: absolute;
+      width: 3cm;
+      height: 3cm;
+      background-color: #990000;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #660000;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    #circle:hover {
+      transform: scale(1.1);
+    }
+
+    #scoreboard, #timer {
+      position: absolute;
+      font-size: 18px;
+      color: #cc0000;
+      background-color: rgba(204, 0, 0, 0.1);
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-shadow: 0 0 4px #660000;
+    }
+
+    #scoreboard {
+      top: 10px;
+      left: 10px;
+    }
+
+    #timer {
+      top: 10px;
+      right: 10px;
+    }
+
+    #game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      text-align: center;
+      color: #cc0000;
+      background-color: rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      border: 1px solid #660000;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #330000;
+      display: none;
+    }
+
+    #final-score {
+      font-size: 22px;
+      color: #ffffff;
+      margin-top: 10px;
+      display: block;
+    }
+
+    #retry-button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #990000;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #660000;
+    }
+
+    #retry-button:hover {
+      background-color: #bb0000;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-area">
+    <div id="scoreboard">Recorde: 0</div>
+    <div id="timer">Tempo: 30s</div>
+    <div id="game-over">
+      ⏱️ Fim de jogo!<br>
+      Pontuação final: <span id="final-score"></span>
+      <br>
+      <button id="retry-button">Tentar Novamente</button>
+    </div>
+    <div id="circle"></div>
+  </div>
+
+  <script>
+    const circle = document.getElementById('circle');
+    const scoreboard = document.getElementById('scoreboard');
+    const timerDisplay = document.getElementById('timer');
+    const gameOver = document.getElementById('game-over');
+    const finalScore = document.getElementById('final-score');
+    const retryButton = document.getElementById('retry-button');
+    const gameArea = document.getElementById('game-area');
+
+    let score = 0;
+    let timeLeft = 30;
+    let gameActive = true;
+    let record = 0;
+    let countdown;
+
+    function moveCircle() {
+      const maxX = gameArea.clientWidth - circle.offsetWidth;
+      const maxY = gameArea.clientHeight - circle.offsetHeight;
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      circle.style.left = `${x}px`;
+      circle.style.top = `${y}px`;
+    }
+
+    circle.addEventListener('click', () => {
+      if (!gameActive) return;
+      score++;
+      moveCircle();
+    });
+
+    function startTimer() {
+      timeLeft = 30;
+      timerDisplay.textContent = `Tempo: ${timeLeft}s`;
+      countdown = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `Tempo: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(countdown);
+          gameActive = false;
+          circle.style.display = 'none';
+          finalScore.textContent = score;
+          gameOver.style.display = 'block';
+          if (score > record) {
+            record = score;
+          }
+          scoreboard.textContent = `Recorde: ${record}`;
+        }
+      }, 1000);
+    }
+
+    retryButton.addEventListener('click', () => {
+      score = 0;
+      gameActive = true;
+      circle.style.display = 'block';
+      gameOver.style.display = 'none';
+      moveCircle();
+      startTimer();
+    });
+
+    // Início do jogo
+    scoreboard.textContent = `Recorde: ${record}`;
+    moveCircle();
+    startTimer();
+  </script>
+</body>
+</html>
